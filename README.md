@@ -1,0 +1,20 @@
+# THE APARTMENT
+
+A 2D top-down psychological horror game (HTML5 + Phaser 3.80, no build step).
+
+## Run
+Open `index.html` in a modern browser (Chrome/Edge/Firefox). Works from `file://`; or serve the folder:
+`python3 -m http.server` → http://localhost:8000
+
+## Controls
+WASD / arrows move · SHIFT hurry · E interact / advance · W/S choose · J or TAB journal · ESC pause (save, settings)
+
+## Structure
+- `src/scenes` — Boot (procedural art), Menu, Apartment, Nightmare (building corridor), Ending, UI overlay, BaseScene (shared gameplay)
+- `src/entities` — Player, Interactable
+- `src/systems` — HorrorDirector (hidden tension + events), WorldState, DialogueSystem, AudioManager (procedural WebAudio), SaveManager (localStorage), ArtFactory (procedural pixel art)
+- `src/data` — rooms (stage-dependent layouts), dialogue (all interactions per stage), events
+- `src/ui` — HUD, Journal, Settings
+- All sprites and sounds are generated in code, so there is no `assets/` folder to ship.
+
+Five days / five states (Normal → Uneasy → Distorted → Nightmare → Revelation). Three endings: Escape, Acceptance, Loop.
