@@ -6,6 +6,9 @@ A 2D top-down psychological horror game (HTML5 + Phaser 3.80, no build step).
 Open `index.html` in a modern browser (Chrome/Edge/Firefox). Works from `file://`; or serve the folder:
 `python3 -m http.server` → http://localhost:8000
 
+## Play / install as an app
+Play at **https://the-apartment-gamma.vercel.app**. In Microsoft Edge (or Chrome), click **Install** in the address bar to get a desktop app with its own icon and window that works offline. Allowed by Smart App Control, no download warnings.
+
 ## Windows .exe
 Download `TheApartment.exe` from the Releases page and double-click it (portable, no install; F11 = fullscreen).
 To rebuild: `cd desktop && bash build.sh` → `desktop/dist/TheApartment.exe`.

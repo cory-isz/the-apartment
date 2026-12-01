@@ -15,6 +15,10 @@ function boot() {
     scene: [APT.BootScene, APT.MenuScene, APT.ApartmentScene, APT.NightmareScene, APT.EndingScene, APT.UIScene]
   });
 }
+// installable app: register the offline cache when served over http(s)
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
 // wait for the pixel font so Phaser text renders with it (fallback after 2s)
 window.addEventListener('load', () => {
   let done = false; const go = () => { if (!done) { done = true; boot(); } };
