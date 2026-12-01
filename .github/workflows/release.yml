@@ -33,3 +33,13 @@ jobs:
             Portable Windows build. Download **TheApartment.exe** and double-click it, no install needed. F11 toggles fullscreen.
 
             Windows may show a SmartScreen warning because the app isn't code-signed: click **More info → Run anyway**.
+      - name: Build Microsoft Store package
+        shell: bash
+        working-directory: desktop
+        run: npx electron-builder --win appx --x64 --publish never
+      - name: Upload Store package
+        uses: actions/upload-artifact@v4
+        with:
+          name: TheApartment-Store-package
+          path: desktop/dist/*.appx
+          if-no-files-found: error

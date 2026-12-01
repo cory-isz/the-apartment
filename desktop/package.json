@@ -37,6 +37,18 @@
     },
     "portable": {
       "artifactName": "TheApartment.exe"
+    },
+    "appx": {
+      "identityName": "PLACEHOLDER.TheApartment",
+      "publisher": "CN=00000000-0000-0000-0000-000000000000",
+      "publisherDisplayName": "cory-isz",
+      "displayName": "THE APARTMENT",
+      "applicationId": "TheApartment",
+      "backgroundColor": "#080605",
+      "languages": [
+        "en-US"
+      ],
+      "artifactName": "TheApartment.${ext}"
     }
   }
 }
