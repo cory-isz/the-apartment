@@ -1,0 +1,35 @@
+name: Build Windows exe
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build portable exe
+        shell: bash
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          EB_ARGS: '-c.win.signAndEditExecutable=true'
+        run: bash build.sh
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
+          name: THE APARTMENT ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
+          files: desktop/dist/TheApartment.exe
+          body: |
+            Portable Windows build. Download **TheApartment.exe** and double-click it, no install needed. F11 toggles fullscreen.
+
+            Windows may show a SmartScreen warning because the app isn't code-signed: click **More info → Run anyway**.
