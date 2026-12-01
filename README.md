@@ -6,6 +6,10 @@ A 2D top-down psychological horror game (HTML5 + Phaser 3.80, no build step).
 Open `index.html` in a modern browser (Chrome/Edge/Firefox). Works from `file://`; or serve the folder:
 `python3 -m http.server` → http://localhost:8000
 
+## Windows .exe
+Download `TheApartment.exe` from the Releases page and double-click it (portable, no install; F11 = fullscreen).
+To rebuild: `cd desktop && bash build.sh` → `desktop/dist/TheApartment.exe`.
+
 ## Controls
 WASD / arrows move · SHIFT hurry · E interact / advance · W/S choose · J or TAB journal · ESC pause (save, settings)
 
