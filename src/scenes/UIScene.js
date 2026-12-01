@@ -19,11 +19,11 @@ APT.UIScene = class extends Phaser.Scene {
     // dialogue box
     const d = this.dlgC = this.add.container(0, 0).setDepth(55).setVisible(false);
     this.dlgBg = this.add.rectangle(100, 400, 760, 120, 0x050505, 0.9).setOrigin(0).setStrokeStyle(1, 0x34302a);
-    this.dlgSpk = this.add.text(124, 0, '', { fontFamily: F, fontSize: '15px', color: '#a04a40' });
-    this.dlgTxt = this.add.text(124, 0, '', { fontFamily: F, fontSize: '19px', color: '#c8c4bc', wordWrap: { width: 712 }, lineSpacing: 5 });
-    this.dlgArrow = this.add.text(836, 0, '▾', { fontFamily: F, fontSize: '16px', color: '#6a665e' }).setOrigin(1, 1);
+    this.dlgSpk = this.add.text(124, 0, '', { fontFamily: F, fontSize: '20px', color: '#a04a40' });
+    this.dlgTxt = this.add.text(124, 0, '', { fontFamily: F, fontSize: '25px', color: '#c8c4bc', wordWrap: { width: 712 }, lineSpacing: 5 });
+    this.dlgArrow = this.add.text(836, 0, '▾', { fontFamily: F, fontSize: '21px', color: '#6a665e' }).setOrigin(1, 1);
     this.choiceT = [];
-    for (let i = 0; i < 4; i++) this.choiceT.push(this.add.text(150, 0, '', { fontFamily: F, fontSize: '18px', color: '#8a867e' }));
+    for (let i = 0; i < 4; i++) this.choiceT.push(this.add.text(150, 0, '', { fontFamily: F, fontSize: '23px', color: '#8a867e' }));
     d.add([this.dlgBg, this.dlgSpk, this.dlgTxt, this.dlgArrow, ...this.choiceT]);
     this.tweens.add({ targets: this.dlgArrow, alpha: 0.2, yoyo: true, repeat: -1, duration: 600 });
 
@@ -35,7 +35,20 @@ APT.UIScene = class extends Phaser.Scene {
   isBusy() { return this.dlg.open || !!this.journal || !!this.pauseMenu || !!this.settings || this.cardOn || this.lock; }
   after(fn) { if (this.dlg.open) this.afterQ.push(fn); else this.time.delayedCall(0, fn); }
   thought(t, ms) { this.hud.thought(t, ms); }
-  setPrompt(l) { this.hud.setPrompt(l); }
+  setPrompt(l) {
+    if (l && APT.world.stage === 4) l = ({ 'Bed': 'Bed (occupied)', 'Front Door': 'Way Out', 'Mirror': 'Them', 'Phone': 'It\'s you', 'Television': 'Watching', 'Refrigerator': 'Open', 'Light Switch': 'Light (please)', 'Family Photograph': 'Don\'t' })[l] || l;
+    this.hud.setPrompt(l);
+  }
+  // corrupted lines: the text flashes something it shouldn't, then pretends it didn't
+  maybeGlitch() {
+    const d = this.dlg, e = d.entry, st = APT.world.stage;
+    if (!e || e.s || e.doc || e.c || st < 3 || Math.random() > (st === 4 ? 0.22 : 0.1)) return;
+    const orig = this.dlgTxt.text;
+    this.dlgTxt.setText(APT.pick(['WAKE UP', 'it\'s behind you', 'you are not here', 'don\'t go to sleep', 'this isn\'t your home', '11/30 11/30 11/30 11/30', 'they can hear you'])).setColor('#b03030');
+    APT.audio.play('staticBurst', { vol: 0.25 });
+    if (this.gameScene && this.gameScene.glitch) this.gameScene.glitch(0.4);
+    this.time.delayedCall(150, () => { if (this.dlg === d && d.entry === e) this.dlgTxt.setText(orig).setColor('#b8b4ac'); });
+  }
   setGrain(stage) {
     this.grain.setAlpha([0, 0.04, 0.06, 0.09, 0.14, 0.05][stage] || 0.05);
     this.scan.setAlpha([0, 0.06, 0.08, 0.1, 0.14, 0.05][stage] || 0.06);
@@ -97,7 +110,7 @@ APT.UIScene = class extends Phaser.Scene {
   }
   layout() {
     const d = this.dlg, spk = !!this.dlgSpk.text;
-    const full = new Phaser.GameObjects.Text(this, 0, 0, d.full || '', { fontFamily: APT.FONT, fontSize: '19px', wordWrap: { width: 712 }, lineSpacing: 5 });
+    const full = new Phaser.GameObjects.Text(this, 0, 0, d.full || '', { fontFamily: APT.FONT, fontSize: '25px', wordWrap: { width: 712 }, lineSpacing: 5 });
     const textH = (d.full ? full.height : 0); full.destroy();
     const nCh = d.choices ? d.choices.length : 0;
     const h = 28 + (spk ? 22 : 0) + textH + (nCh ? 12 + nCh * 28 : 0) + 8;
@@ -111,7 +124,7 @@ APT.UIScene = class extends Phaser.Scene {
   }
   confirm() {
     const d = this.dlg;
-    if (d.typing) { d.typing = false; this.dlgTxt.setText(d.full); this.showChoices(); return; }
+    if (d.typing) { d.typing = false; this.dlgTxt.setText(d.full); this.showChoices(); this.maybeGlitch(); return; }
     if (d.choices) {
       const ch = d.choices[d.idx]; d.choices = null;
       this.choiceT.forEach(t => t.setText(''));
@@ -155,10 +168,10 @@ APT.UIScene = class extends Phaser.Scene {
     this.hud.setPrompt(null);
     const c = this.add.container(0, 0).setDepth(80), F = APT.FONT;
     c.add(this.add.rectangle(0, 0, APT.GW, APT.GH, 0x000000, 0.82).setOrigin(0));
-    c.add(this.add.text(480, 140, 'PAUSED', { fontFamily: F, fontSize: '30px', color: '#a8a090' }).setOrigin(0.5));
+    c.add(this.add.text(480, 140, 'PAUSED', { fontFamily: F, fontSize: '39px', color: '#a8a090' }).setOrigin(0.5));
     const opts = ['Resume', 'Journal', 'Save', 'Settings', 'Quit to title'];
-    const texts = opts.map((o, i) => { const t = this.add.text(480, 220 + i * 40, o, { fontFamily: F, fontSize: '20px', color: '#7a766e' }).setOrigin(0.5); c.add(t); return t; });
-    this.pauseMsg = this.add.text(480, 440, '', { fontFamily: F, fontSize: '14px', color: '#6a665e', fontStyle: 'italic' }).setOrigin(0.5); c.add(this.pauseMsg);
+    const texts = opts.map((o, i) => { const t = this.add.text(480, 220 + i * 40, o, { fontFamily: F, fontSize: '26px', color: '#7a766e' }).setOrigin(0.5); c.add(t); return t; });
+    this.pauseMsg = this.add.text(480, 440, '', { fontFamily: F, fontSize: '18px', color: '#6a665e', fontStyle: 'italic' }).setOrigin(0.5); c.add(this.pauseMsg);
     this.pauseMenu = { c, texts, opts, idx: 0 };
     this.renderPause();
   }
@@ -210,7 +223,7 @@ APT.UIScene = class extends Phaser.Scene {
         if (Math.floor(n / 3) !== Math.floor(d.shown / 3)) APT.audio.play('tick', { vol: 0.6 });
         d.shown = n; this.dlgTxt.setText(d.full.slice(0, n));
       }
-      if (n >= d.full.length) { d.typing = false; this.showChoices(); }
+      if (n >= d.full.length) { d.typing = false; this.showChoices(); this.maybeGlitch(); }
     }
   }
 };

@@ -23,7 +23,8 @@ APT.ApartmentScene = class extends APT.BaseScene {
     this.refl = this.add.sprite(0, 0, 'player', 0).setOrigin(0, 0).setDepth(2).setVisible(false);
     this.reflBuf = [];
 
-    this.phoneRinging = false; this.figure = null; this.tvCam = null; this.tvGhost = null; this.tvCM = null; this.nearPhoto = false; this.tvFrame = 0; this.maraCd = 0;
+    this.phoneRinging = false; this.figure = null; this.tvCam = null; this.tvGhost = null; this.tvCM = null; this.nearPhoto = false;
+    this.appar = null; this.stalker = null; this.stalkT = 25; this.tvFrame = 0; this.maraCd = 0;
     this.syncLoops();
 
     let card = null;
@@ -37,7 +38,7 @@ APT.ApartmentScene = class extends APT.BaseScene {
           ws.loop > 0 ? 'Morning. Déjà vu, sharp enough to taste.' : 'Morning. Coffee. News. Phone. Then back to bed. Same as always.',
           'You slept badly. You dreamed someone was knocking.',
           'The hallway... was it always this long?',
-          'You don\'t think you woke up.',
+          'You don\'t think you woke up. Keep the lights on.',
           'It\'s quiet. The air smells like someone else\'s soap.'][s]
       };
     }
@@ -77,6 +78,7 @@ APT.ApartmentScene = class extends APT.BaseScene {
     const out = [];
     if (this.ws.tvOn) out.push({ x: this.layout.tvPos.x, y: this.layout.tvPos.y + 6, r: 52, a: 0.35 + Math.random() * 0.25 });
     if (this.ws.radioOn) { const r = this.byId.radio; out.push({ x: r.x + 8, y: r.y + 6, r: 16, a: 0.4 }); }
+    for (const f of [this.appar, this.stalker]) if (f && f.spr.active) out.push({ x: f.spr.x, y: f.spr.y - 10, r: 40, a: Math.min(1, f.spr.alpha * 1.6) });
     if (this.phoneRinging) { const n = this.byId.nightstand; out.push({ x: n.x + 7, y: n.y + 2, r: 18, a: (Math.floor(t / 300) % 2) ? 0.6 : 0.2 }); }
     return out;
   }
@@ -174,6 +176,90 @@ APT.ApartmentScene = class extends APT.BaseScene {
     if (!this.ws.today.warpMsg) { this.ws.today.warpMsg = true; this.time.delayedCall(500, () => APT.ui.thought('This isn\'t the room you walked into.', 2600)); }
   }
 
+  // ---------- something just out of sight ----------
+  peripheral() {
+    if (this.appar) return;
+    const p = this.player, f = p.facing;
+    const ds = f[0] ? [110, 90, 70] : [78, 64, 50];
+    for (const d of ds) {
+      const x = p.x - f[0] * d + (f[1] ? APT.rand(-24, 24) : 0), y = p.y - f[1] * d + (f[0] ? APT.rand(-12, 12) : 0);
+      if (!this.roomAt(x, y - 3) || this.collides(x - 4, y - 6, x + 4, y)) continue;
+      const spr = this.add.sprite(x, y, 'figure').setOrigin(0.5, 1).setDepth(9500).setAlpha(0);
+      this.tweens.add({ targets: spr, alpha: 0.65, duration: 700 });
+      this.appar = { spr, until: this.time.now + 5000 };
+      APT.audio.play('breath', { x, y, vol: 0.45 });
+      return;
+    }
+  }
+  updateAppar(t) {
+    const a = this.appar; if (!a) return;
+    const p = this.player, f = p.facing, vx = a.spr.x - p.x, vy = a.spr.y - p.y, d = Math.hypot(vx, vy) || 1;
+    const looked = (f[0] * vx + f[1] * vy) / d > 0.6;
+    if (looked || t > a.until) {
+      this.appar = null;
+      this.tweens.killTweensOf(a.spr);
+      this.tweens.add({ targets: a.spr, alpha: 0, duration: looked ? 70 : 900, onComplete: () => a.spr.destroy() });
+      if (looked) { this.glitch(0.6); APT.audio.play('thud', { vol: 0.35 }); }
+    }
+  }
+
+  // ---------- day 4: the thing that walks through walls ----------
+  spawnStalker() {
+    const L = this.layout, p = this.player;
+    for (let i = 0; i < 40; i++) {
+      const tx = Math.floor(Math.random() * L.w), ty = Math.floor(Math.random() * L.h), r = L.grid[ty][tx];
+      if (!r || this.ws.lights[r] || r === this.room) continue;
+      const x = tx * 16 + 8, y = ty * 16 + 14, d = APT.dist(x, y, p.x, p.y);
+      if (d < 140 || d > 280) continue;
+      const spr = this.add.sprite(x, y, 'figure').setOrigin(0.5, 1).setDepth(9500).setAlpha(0);
+      this.stalker = { spr, repel: 0, hb: 0 };
+      APT.audio.play('sting', { vol: 0.5 });
+      if (!this.ws.today.stalkMsg) { this.ws.today.stalkMsg = true; APT.ui.thought('Something is in the apartment with you. Keep the lights on.', 3500); }
+      return;
+    }
+    this.stalkT = 8;
+  }
+  despawnStalker() {
+    const s = this.stalker; if (!s) return;
+    this.stalker = null; this.extraAberr = 0; this.stalkT = APT.rand(35, 60);
+    this.tweens.add({ targets: s.spr, alpha: 0, duration: 400, onComplete: () => s.spr.destroy() });
+  }
+  caught() {
+    const s = this.stalker; this.stalker = null; s.spr.destroy();
+    this.extraAberr = 0; this.stalkT = APT.rand(40, 60);
+    APT.ui.lock = true;
+    this.glitch(1.5); this.cameras.main.shake(400, 0.006);
+    APT.audio.play('staticBurst', { vol: 1 }); APT.audio.play('sting', { vol: 1 });
+    this.time.delayedCall(250, () => APT.ui.fader.setAlpha(1));
+    this.time.delayedCall(1800, () => {
+      const b = this.layout.spawnBed;
+      this.player.teleport(b.x, b.y); this.cameras.main.centerOn(b.x, b.y - 8);
+      for (const k in this.ws.lights) this.ws.lights[k] = false;
+      this.refreshObjects();
+      APT.ui.lock = false;
+      APT.ui.fadeIn(1500);
+      this.time.delayedCall(900, () => APT.ui.thought('You\'re in bed. You don\'t remember walking here.', 3000));
+    });
+  }
+  updateStalker(dt, busy) {
+    if (this.stage !== 4 || this.transitioning) return;
+    if (!this.stalker) { if (!busy) { this.stalkT -= dt; if (this.stalkT <= 0) this.spawnStalker(); } return; }
+    const s = this.stalker, spr = s.spr, p = this.player;
+    const dx = p.x - spr.x, dy = p.y - spr.y, d = Math.hypot(dx, dy) || 1;
+    if (this.ws.lights[this.room]) {
+      s.repel += dt; spr.alpha = Math.max(0, spr.alpha - dt * 0.35);
+      if (s.repel > 2.5) return this.despawnStalker();
+    } else {
+      s.repel = 0; spr.alpha = Math.min(0.85, spr.alpha + dt * 0.4);
+      if (!busy) { const sp = d < 80 ? 22 : 13; spr.x += dx / d * sp * dt; spr.y += dy / d * sp * dt; }
+    }
+    s.hb -= dt;
+    if (s.hb <= 0 && d < 200) { APT.audio.play('heartbeat', { vol: 1.3 - d / 200 }); s.hb = 0.42 + d / 260; }
+    this.extraAberr = APT.clamp((200 - d) / 200, 0, 1) * 0.007;
+    if (d < 120 && Math.random() < dt * 0.6) this.glitch(0.25);
+    if (d < 12 && !busy) this.caught();
+  }
+
   toCorridor() { this.goto('NightmareScene', { entry: 'door' }); }
 
   sleep() {
@@ -216,6 +302,8 @@ APT.ApartmentScene = class extends APT.BaseScene {
     const { dt, busy } = this.baseUpdate(t, dms);
     if (!busy) this.director.update(dt);
     this.updateMirror();
+    this.updateAppar(t);
+    this.updateStalker(dt, busy);
     const ws = this.ws;
 
     // animated TV static

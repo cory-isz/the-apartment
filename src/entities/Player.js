@@ -54,7 +54,7 @@ APT.Player = class {
     } else { this.f = 0; this.animT = 0; this.stepT = 0.05; }
 
     this.sprite.setFrame(this.frame);
-    this.sprite.setPosition(Math.round(this.x), Math.round(this.y));
+    this.sprite.setPosition(this.x, this.y);
     this.sprite.setDepth(this.y);
   }
 

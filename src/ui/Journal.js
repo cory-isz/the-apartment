@@ -5,7 +5,7 @@ APT.Journal = class {
     const ws = APT.world, F = APT.FONT;
     this.sel = Math.max(0, ws.notes.length - 1); this.scroll = 0;
     const c = this.c = scene.add.container(0, 0).setDepth(depth);
-    const T = (x, y, s, size, col, o) => { const t = scene.add.text(x, y, s, Object.assign({ fontFamily: F, fontSize: size + 'px', color: col }, o || {})); c.add(t); return t; };
+    const T = (x, y, s, size, col, o) => { const t = scene.add.text(x, y, s, Object.assign({ fontFamily: F, fontSize: Math.round(size * 1.3) + 'px', color: col }, o || {})); c.add(t); return t; };
     c.add(scene.add.rectangle(0, 0, APT.GW, APT.GH, 0x000000, 0.86).setOrigin(0));
     c.add(scene.add.rectangle(60, 40, 840, 460, 0x15120e, 1).setOrigin(0).setStrokeStyle(1, 0x3a3226));
     T(90, 58, 'JOURNAL', 26, '#c8b89a');

@@ -15,17 +15,17 @@ APT.MenuScene = class extends Phaser.Scene {
     this.shadow = this.add.rectangle(470, 390, 18, 4, 0x000000, 1).setOrigin(0);
     this.add.rectangle(0, 394, 960, 146, 0x050403).setOrigin(0);
 
-    this.title = this.add.text(480, 52, 'THE APARTMENT', { fontFamily: F, fontSize: '44px', color: '#b8b0a0' }).setOrigin(0.5);
+    this.title = this.add.text(480, 52, 'THE APARTMENT', { fontFamily: F, fontSize: '57px', color: '#b8b0a0' }).setOrigin(0.5);
     this.grain = this.add.tileSprite(0, 0, 960, 540, 'noise').setOrigin(0).setAlpha(0.06).setBlendMode(Phaser.BlendModes.SCREEN);
 
     this.hasSave = APT.Save.hasSave();
     this.opts = ['New Game', 'Continue', 'Settings'];
-    this.texts = this.opts.map((o, i) => this.add.text(480, 420 + i * 32, o, { fontFamily: F, fontSize: '20px', color: '#7a766e' }).setOrigin(0.5).setInteractive({ useHandCursor: true })
+    this.texts = this.opts.map((o, i) => this.add.text(480, 420 + i * 32, o, { fontFamily: F, fontSize: '26px', color: '#7a766e' }).setOrigin(0.5).setInteractive({ useHandCursor: true })
       .on('pointerover', () => { this.idx = i; this.render(); }).on('pointerdown', () => { APT.audio.init(); this.idx = i; this.select(); }));
     this.idx = this.hasSave ? 1 : 0;
     const found = meta.endings.length;
-    this.add.text(480, 524, (found ? `endings found: ${found}/3` : '') + (meta.loops ? `     loops: ${meta.loops}` : ''), { fontFamily: F, fontSize: '12px', color: '#3a3630' }).setOrigin(0.5);
-    this.add.text(12, 528, 'WASD move · E interact · SHIFT hurry · J journal · ESC pause', { fontFamily: F, fontSize: '11px', color: '#3a3630' }).setOrigin(0, 1);
+    this.add.text(480, 524, (found ? `endings found: ${found}/3` : '') + (meta.loops ? `     loops: ${meta.loops}` : ''), { fontFamily: F, fontSize: '16px', color: '#3a3630' }).setOrigin(0.5);
+    this.add.text(12, 528, 'WASD move · E interact · SHIFT hurry · J journal · ESC pause', { fontFamily: F, fontSize: '14px', color: '#3a3630' }).setOrigin(0, 1);
     this.render();
 
     this.input.keyboard.addCapture('TAB,SPACE,UP,DOWN,LEFT,RIGHT');

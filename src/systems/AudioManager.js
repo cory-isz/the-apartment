@@ -22,6 +22,14 @@ APT.AudioManager = class {
     this.master.connect(comp); comp.connect(c.destination);
     this.ambBus = c.createGain(); this.ambBus.connect(this.master);
     this.sfxBus = c.createGain(); this.sfxBus.connect(this.master);
+    // room reverb from a generated impulse response
+    try {
+      const L = Math.floor(c.sampleRate * 2.6), ir = c.createBuffer(2, L, c.sampleRate);
+      for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 3); }
+      this.verb = c.createConvolver(); this.verb.buffer = ir;
+      this.verbIn = this.gain(0.2); this.verbIn.connect(this.verb); this.verb.connect(this.master);
+      this.sfxBus.connect(this.verbIn); this.ambBus.connect(this.verbIn);
+    } catch (e) { this.verbIn = null; }
     // shared noise buffers
     const len = c.sampleRate * 2;
     this.white = c.createBuffer(1, len, c.sampleRate);
@@ -101,6 +109,7 @@ APT.AudioManager = class {
     const tv = [0, 0.05, 0.05, 0.04, 0.03, 0.02][stage] || 0.03;
     this.drone.gain.setTargetAtTime(dv, this.now, 2);
     this.tone.gain.setTargetAtTime(tv, this.now, 2);
+    if (this.verbIn) this.verbIn.gain.setTargetAtTime([0, 0.16, 0.2, 0.28, 0.42, 0.14][stage] || 0.18, this.now, 1);
   }
 
   // Silence as a mechanic: everything ambient fades out, then slowly back.
@@ -365,6 +374,16 @@ APT.AudioManager.prototype.S = {
     const t = this.now, out = this.out(o); if (!out._audible) return;
     const n = this.noise(), hp = this.filt('highpass', 900), g = this.gain(0);
     n.connect(hp); hp.connect(g); g.connect(out); this.env(g.gain, t, 0.01, 0.25, 0.5); this.startStop(n, t, 0.6);
+  },
+  swell(o) {
+    const t = this.now, out = this.out(o);
+    const n = this.noise(this.brown), lp = this.filt('lowpass', 70), g = this.gain(0);
+    lp.frequency.setValueAtTime(70, t); lp.frequency.exponentialRampToValueAtTime(520, t + 1.6);
+    n.connect(lp); lp.connect(g); g.connect(out);
+    const s = this.osc('sine', 36), sg = this.gain(0); s.frequency.setValueAtTime(36, t); s.frequency.exponentialRampToValueAtTime(72, t + 1.6);
+    s.connect(sg); sg.connect(out);
+    [g, sg].forEach((x, i) => { x.gain.setValueAtTime(0.0001, t); x.gain.linearRampToValueAtTime(i ? 0.5 : 0.7, t + 1.55); x.gain.linearRampToValueAtTime(0.0001, t + 1.6); });
+    this.startStop(n, t, 1.7); s.start(t); s.stop(t + 1.7);
   },
   thud(o) {
     const t = this.now, out = this.out(o); if (!out._audible) return;

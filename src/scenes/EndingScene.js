@@ -38,10 +38,10 @@ APT.EndingScene = class extends Phaser.Scene {
     APT.Save.clear();
     this.lines = E.lines.map(l => l === '@truth' ? (ws.knowsTruth ? 'You know what you are now. You walk anyway.' : 'You never found out why. Maybe that is the kindest version.') : l);
     this.i = -1;
-    this.txt = this.add.text(480, 250, '', { fontFamily: F, fontSize: '22px', color: '#c8c0b0', align: 'center', wordWrap: { width: 720 }, lineSpacing: 8 }).setOrigin(0.5).setAlpha(0);
-    this.titleT = this.add.text(480, 250, E.title, { fontFamily: F, fontSize: '30px', color: '#a89880' }).setOrigin(0.5).setAlpha(0);
-    this.sub = this.add.text(480, 300, '', { fontFamily: F, fontSize: '15px', color: '#5a564e', align: 'center' }).setOrigin(0.5).setAlpha(0);
-    this.hint = this.add.text(480, 510, 'E', { fontFamily: F, fontSize: '13px', color: '#3a3630' }).setOrigin(0.5).setAlpha(0);
+    this.txt = this.add.text(480, 250, '', { fontFamily: F, fontSize: '29px', color: '#c8c0b0', align: 'center', wordWrap: { width: 720 }, lineSpacing: 8 }).setOrigin(0.5).setAlpha(0);
+    this.titleT = this.add.text(480, 250, E.title, { fontFamily: F, fontSize: '39px', color: '#a89880' }).setOrigin(0.5).setAlpha(0);
+    this.sub = this.add.text(480, 300, '', { fontFamily: F, fontSize: '20px', color: '#5a564e', align: 'center' }).setOrigin(0.5).setAlpha(0);
+    this.hint = this.add.text(480, 510, 'E', { fontFamily: F, fontSize: '17px', color: '#3a3630' }).setOrigin(0.5).setAlpha(0);
     this.busy = false;
     this.input.keyboard.on('keydown', ev => { if (['KeyE', 'Enter', 'Space'].includes(ev.code)) this.advance(); });
     this.time.delayedCall(1200, () => this.advance());

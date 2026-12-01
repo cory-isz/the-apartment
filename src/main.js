@@ -1,6 +1,6 @@
 // Entry point.
 APT.world = new APT.WorldState();
-window.addEventListener('load', () => {
+function boot() {
   APT.game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game',
@@ -14,4 +14,11 @@ window.addEventListener('load', () => {
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     scene: [APT.BootScene, APT.MenuScene, APT.ApartmentScene, APT.NightmareScene, APT.EndingScene, APT.UIScene]
   });
+}
+// wait for the pixel font so Phaser text renders with it (fallback after 2s)
+window.addEventListener('load', () => {
+  let done = false; const go = () => { if (!done) { done = true; boot(); } };
+  if (document.fonts && document.fonts.load) document.fonts.load('20px VT323').then(go, go);
+  else go();
+  setTimeout(go, 2000);
 });

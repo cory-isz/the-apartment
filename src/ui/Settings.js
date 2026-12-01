@@ -12,9 +12,9 @@ APT.SettingsPanel = class {
     ];
     this.c = scene.add.container(0, 0).setDepth(depth);
     this.c.add(scene.add.rectangle(0, 0, APT.GW, APT.GH, 0x000000, 0.9).setOrigin(0));
-    this.c.add(scene.add.text(480, 120, 'SETTINGS', { fontFamily: APT.FONT, fontSize: '28px', color: '#b8b0a0' }).setOrigin(0.5));
-    this.texts = this.rows.map((r, i) => { const t = scene.add.text(300, 200 + i * 44, '', { fontFamily: APT.FONT, fontSize: '20px', color: '#8a867e' }); this.c.add(t); return t; });
-    this.c.add(scene.add.text(480, 460, 'W/S select   A/D change   ESC back', { fontFamily: APT.FONT, fontSize: '14px', color: '#5a5650' }).setOrigin(0.5));
+    this.c.add(scene.add.text(480, 120, 'SETTINGS', { fontFamily: APT.FONT, fontSize: '36px', color: '#b8b0a0' }).setOrigin(0.5));
+    this.texts = this.rows.map((r, i) => { const t = scene.add.text(300, 200 + i * 44, '', { fontFamily: APT.FONT, fontSize: '26px', color: '#8a867e' }); this.c.add(t); return t; });
+    this.c.add(scene.add.text(480, 460, 'W/S select   A/D change   ESC back', { fontFamily: APT.FONT, fontSize: '18px', color: '#5a5650' }).setOrigin(0.5));
     this.render();
   }
   render() {

@@ -15,6 +15,6 @@ WASD / arrows move · SHIFT hurry · E interact / advance · W/S choose · J or 
 - `src/systems` — HorrorDirector (hidden tension + events), WorldState, DialogueSystem, AudioManager (procedural WebAudio), SaveManager (localStorage), ArtFactory (procedural pixel art)
 - `src/data` — rooms (stage-dependent layouts), dialogue (all interactions per stage), events
 - `src/ui` — HUD, Journal, Settings
-- All sprites and sounds are generated in code, so there is no `assets/` folder to ship.
+- All sprites and sounds are generated in code. The only external asset is the VT323 font (SIL Open Font License, see `assets/fonts/VT323-OFL.txt`), embedded in `css/style.css` so it also loads from `file://`.
 
 Five days / five states (Normal → Uneasy → Distorted → Nightmare → Revelation). Three endings: Escape, Acceptance, Loop.

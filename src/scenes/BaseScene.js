@@ -64,13 +64,23 @@ APT.BaseScene = class extends Phaser.Scene {
       this.tints[id] = this.add.rectangle(r.x * APT.T, r.y * APT.T, r.w * APT.T, r.h * APT.T, col, 1).setOrigin(0).setBlendMode(Phaser.BlendModes.ADD).setDepth(8999).setAlpha(0);
     }
     this.setupFX();
+    this.setupDust();
   }
 
   setupFX() {
     const cam = this.cameras.main, st = this.stage;
     this.fx = {};
+    this.hfx = null; this.warpAmt = 0; this.extraAberr = 0;
     if (!cam.postFX || this.game.renderer.type !== Phaser.WEBGL) return;
     cam.postFX.clear();
+    if (APT.hasHorrorFX) {
+      try {
+        cam.removePostPipeline('HorrorFX');
+        cam.setPostPipeline('HorrorFX');
+        const pl = cam.getPostPipeline('HorrorFX');
+        this.hfx = Array.isArray(pl) ? pl[0] : pl;
+      } catch (e) { this.hfx = null; }
+    }
     this.fx.cm = cam.postFX.addColorMatrix();
     this.fx.cm.saturate([0, -0.12, -0.32, -0.55, -0.72, -0.85][st]);
     if (APT.settings.distortion) this.fx.barrel = cam.postFX.addBarrel(1);
@@ -79,6 +89,7 @@ APT.BaseScene = class extends Phaser.Scene {
 
   // hallucination: brief lens warp + shake
   pulse(strength) {
+    this.glitch(0.5 * strength);
     if (!APT.settings.distortion) return;
     const cam = this.cameras.main;
     cam.shake(380, 0.0016 * strength);
@@ -86,6 +97,35 @@ APT.BaseScene = class extends Phaser.Scene {
       this.tweens.killTweensOf(this.fx.barrel);
       this.fx.barrel.amount = 1;
       this.tweens.add({ targets: this.fx.barrel, amount: 1 + 0.14 * strength, duration: 450, yoyo: true, ease: 'Sine.easeInOut' });
+    }
+  }
+
+  // screen tearing / colour split burst (decays in updateFX)
+  glitch(a) { this.warpAmt = Math.max(this.warpAmt || 0, a); }
+
+  updateFX(dt) {
+    this.warpAmt = Math.max(0, (this.warpAmt || 0) - dt * 1.3);
+    if (!this.hfx) return;
+    const on = APT.settings.distortion;
+    this.hfx.aberr = on ? [0, 0, 0.0012, 0.0024, 0.0042, 0.0008][this.stage] + (this.extraAberr || 0) : 0;
+    this.hfx.warp = on ? Math.min(1.5, this.warpAmt) : 0;
+  }
+
+  // drifting dust, only visible where there is light (drawn under the darkness layer)
+  setupDust() {
+    this.dust = [];
+    for (let i = 0; i < 28; i++) {
+      this.dust.push({ s: this.add.image(0, 0, 'px').setTint(0xd8d0c0).setDepth(8990).setAlpha(APT.rand(0.15, 0.45)),
+        x: APT.rand(0, 340), y: APT.rand(0, 200), vx: APT.rand(-3, 3), vy: APT.rand(-2, 4), ph: APT.rand(0, 6) });
+    }
+  }
+  updateDust(dt, t) {
+    if (!this.dust) return;
+    const wv = this.cameras.main.worldView;
+    for (const d of this.dust) {
+      d.x = (d.x + (d.vx + Math.sin(t / 1300 + d.ph) * 2) * dt + 340) % 340;
+      d.y = (d.y + d.vy * dt + 200) % 200;
+      d.s.setPosition(wv.x - 10 + d.x, wv.y - 10 + d.y);
     }
   }
 
@@ -110,11 +150,11 @@ APT.BaseScene = class extends Phaser.Scene {
 
   updateLighting(t) {
     const cam = this.cameras.main, wv = cam.worldView, T = APT.T;
-    const ox = Math.floor(wv.x) - 20, oy = Math.floor(wv.y) - 20;
+    const ox = wv.x - 20, oy = wv.y - 20;
     const d = this.dark;
     d.setPosition(ox, oy);
     d.clear();
-    d.fill(0x000000, this.darkAlpha);
+    d.fill(0x000000, APT.clamp(this.darkAlpha + (this.stage === 4 ? Math.sin(t / 900) * 0.025 : 0), 0, 1));
     for (const id in this.layout.rooms) {
       const r = this.layout.rooms[id];
       if (r.light === 'tube') continue;
@@ -131,8 +171,10 @@ APT.BaseScene = class extends Phaser.Scene {
       this.brushG.setScale(l.r * 2 / 128).setAlpha(l.a);
       d.erase(this.brushG, l.x - ox, l.y - oy);
     }
-    const p = this.player, pr = this.stage === 4 ? 44 : 58;
-    this.brushG.setScale(pr * 2 / 128).setAlpha(0.8);
+    const p = this.player;
+    let pr = this.stage === 4 ? 46 : 58;
+    if (this.stage >= 3) pr *= 0.93 + Math.random() * 0.07;
+    this.brushG.setScale(pr * 2 / 128).setAlpha(this.stage >= 3 && Math.random() < 0.01 ? 0.45 : 0.8);
     d.erase(this.brushG, p.x - ox, p.y - 8 - oy);
   }
 
@@ -209,6 +251,8 @@ APT.BaseScene = class extends Phaser.Scene {
       this.ws.playTime += dt;
     }
     this.updateLighting(t);
+    this.updateFX(dt);
+    this.updateDust(dt, t);
     APT.audio.setListener(this.player.x, this.player.y, this.room);
     APT.audio.update();
     return { dt, busy };

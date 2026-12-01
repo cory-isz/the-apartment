@@ -5,7 +5,7 @@ window.APT = window.APT || {};
   A.GW = 960;          // canvas width
   A.GH = 540;          // canvas height
   A.ZOOM = 3;          // world camera zoom (view = 320x180 world px)
-  A.FONT = '"Courier New", Courier, monospace';
+  A.FONT = '"VT323", "Courier New", monospace';
   A.STAGES = ['', 'NORMAL', 'UNEASY', 'DISTORTED', 'NIGHTMARE', 'REVELATION'];
   A.clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   A.lerp = (a, b, t) => a + (b - a) * t;

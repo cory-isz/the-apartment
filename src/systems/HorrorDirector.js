@@ -1,3 +1,4 @@
+const st3 = s => s >= 3;
 // Hidden psychological tension system: drives event timing, ambient sound and atmosphere.
 APT.HorrorDirector = class {
   constructor(scene) {
@@ -40,7 +41,12 @@ APT.HorrorDirector = class {
     if (e.once === 'day') ws.today['ev_' + e.id] = true;
     this.cd[e.id] = this.t + (e.cd || e.cooldown || 0);
     if (e.id !== 'flicker') { this.lastEvent = this.t; this.boost = Math.max(0, this.boost - 15); }
-    try { e.run(ctx); } catch (err) { console.warn('event', e.id, err); }
+    const go = () => { try { e.run(ctx); } catch (err) { console.warn('event', e.id, err); } };
+    // anticipation: a low swell, then silence, then the event
+    if (e.trigger === 'tick' && st3(this.stage) && !['flicker', 'silence', 'peripheral', 'knocks'].includes(e.id) && Math.random() < 0.4) {
+      APT.audio.play('swell', { vol: 0.8 });
+      this.scene.time.delayedCall(1650, () => { if (!this.scene.transitioning) go(); });
+    } else go();
   }
 
   // minimum seconds between major events, per stage

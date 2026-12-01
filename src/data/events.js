@@ -2,6 +2,7 @@
 // trigger: 'tick' (random, gated by tension), 'enter' / 'leave' (room transitions, chance p)
 // once: 'day' | 'game' | undefined. d = director context (see HorrorDirector.ctx)
 APT.EVENTS = [
+  { id: 'peripheral', trigger: 'tick', stages: [2, 4], w: 3, cd: 40, cond: d => d.stage > 2 || Math.random() < 0.4, run: d => d.scene.peripheral() },
   { id: 'flicker', trigger: 'tick', stages: [1, 5], w: 3, cd: 25, cond: d => d.ws.lights[d.room], run: d => d.scene.flicker(d.room, APT.rand(500, 1400)) },
 
   // EVENT 1 — the chair turns to face the wall after you leave the kitchen
