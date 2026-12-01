@@ -9,10 +9,6 @@ Open `index.html` in a modern browser (Chrome/Edge/Firefox). Works from `file://
 ## Play / install as an app
 Play at **https://the-apartment-gamma.vercel.app**. In Microsoft Edge (or Chrome), click **Install** in the address bar to get a desktop app with its own icon and window that works offline. Allowed by Smart App Control, no download warnings.
 
-## Windows .exe
-Download `TheApartment.exe` from the Releases page and double-click it (portable, no install; F11 = fullscreen).
-To rebuild: `cd desktop && bash build.sh` → `desktop/dist/TheApartment.exe`.
-
 ## Controls
 WASD / arrows move · SHIFT hurry · E interact / advance · W/S choose · J or TAB journal · ESC pause (save, settings)
 
