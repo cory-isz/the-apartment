@@ -2,26 +2,34 @@
 APT.HUD = class {
   constructor(scene) {
     const F = APT.FONT; this.scene = scene;
-    this.prompt = scene.add.text(480, 368, '', { fontFamily: F, fontSize: '20px', color: '#8a8680' }).setOrigin(0.5).setDepth(20).setAlpha(0);
-    this.thoughtT = scene.add.text(480, 330, '', { fontFamily: F, fontSize: '23px', color: '#b0aca4', fontStyle: 'italic', align: 'center', wordWrap: { width: 700 } }).setOrigin(0.5).setDepth(21).setAlpha(0).setShadow(0, 0, '#000', 6, true, true);
-    this.cardTitle = scene.add.text(480, 236, '', { fontFamily: F, fontSize: '55px', color: '#b8b0a0' }).setOrigin(0.5).setDepth(60).setAlpha(0);
+    this.prompt = scene.add.text(480, 368, '', { fontFamily: F, fontSize: '22px', color: '#d8ccb4' }).setOrigin(0.5).setDepth(20).setAlpha(0).setStroke('#000000', 4);
+    this.thoughtT = scene.add.text(480, 330, '', { fontFamily: F, fontSize: '24px', color: '#e2dace', fontStyle: 'italic', align: 'center', wordWrap: { width: 700 } }).setOrigin(0.5).setDepth(21).setAlpha(0).setStroke('#000000', 5).setShadow(0, 2, '#000', 4, true, true);
+    this.cardTitle = scene.add.text(480, 236, '', { fontFamily: F, fontSize: '55px', color: '#b8b0a0' }).setOrigin(0.5).setDepth(60).setAlpha(0).setStroke('#000000', 6).setShadow(0, 0, '#5a0000', 12, true, true);
     this.cardSub = scene.add.text(480, 292, '', { fontFamily: F, fontSize: '23px', color: '#6a665e' }).setOrigin(0.5).setDepth(60).setAlpha(0);
-    this.saveT = scene.add.text(930, 515, '', { fontFamily: F, fontSize: '17px', color: '#6a665e', fontStyle: 'italic' }).setOrigin(1, 1).setDepth(22).setAlpha(0);
+    this.saveT = scene.add.text(930, 515, '', { fontFamily: F, fontSize: '17px', color: '#6a665e', fontStyle: 'italic' }).setOrigin(1, 1).setDepth(22).setAlpha(0).setStroke('#000000', 3);
+    // dark backing panels so text never blends into the floor
+    this.promptBg = scene.add.rectangle(480, 368, 10, 30, 0x050403, 0.78).setStrokeStyle(1, 0x4a3e2e).setDepth(19.5).setAlpha(0);
+    this.thoughtBg = scene.add.rectangle(480, 330, 10, 40, 0x050403, 0.72).setStrokeStyle(1, 0x3a3024).setDepth(20.5).setAlpha(0);
     this.tv = scene.add.container(0, 0).setDepth(30).setVisible(false);
     this.curPrompt = null;
   }
   setPrompt(label) {
     if (label === this.curPrompt) return;
     this.curPrompt = label;
-    this.scene.tweens.killTweensOf(this.prompt);
-    if (label) { this.prompt.setText('E  ·  ' + label); this.scene.tweens.add({ targets: this.prompt, alpha: 0.85, duration: 200 }); }
-    else this.scene.tweens.add({ targets: this.prompt, alpha: 0, duration: 200 });
+    const T = [this.prompt, this.promptBg];
+    this.scene.tweens.killTweensOf(T);
+    if (label) {
+      this.prompt.setText('[E]  ' + label);
+      this.promptBg.setSize(this.prompt.width + 28, this.prompt.height + 8);
+      this.scene.tweens.add({ targets: T, alpha: 1, duration: 200 });
+    } else this.scene.tweens.add({ targets: T, alpha: 0, duration: 200 });
   }
   thought(txt, ms) {
-    const t = this.thoughtT, sc = this.scene;
-    sc.tweens.killTweensOf(t);
+    const t = this.thoughtT, bg = this.thoughtBg, sc = this.scene, T = [t, bg];
+    sc.tweens.killTweensOf(T);
     t.setText(txt);
-    sc.tweens.add({ targets: t, alpha: 1, duration: 500, onComplete: () => sc.tweens.add({ targets: t, alpha: 0, delay: ms || 2500, duration: 900 }) });
+    bg.setSize(t.width + 40, t.height + 16);
+    sc.tweens.add({ targets: T, alpha: 1, duration: 500, onComplete: () => sc.tweens.add({ targets: T, alpha: 0, delay: ms || 2500, duration: 900 }) });
   }
   card(title, sub, cb) {
     const sc = this.scene;

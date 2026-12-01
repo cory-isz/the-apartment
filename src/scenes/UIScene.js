@@ -18,13 +18,14 @@ APT.UIScene = class extends Phaser.Scene {
 
     // dialogue box
     const d = this.dlgC = this.add.container(0, 0).setDepth(55).setVisible(false);
-    this.dlgBg = this.add.rectangle(100, 400, 760, 120, 0x050505, 0.9).setOrigin(0).setStrokeStyle(1, 0x34302a);
-    this.dlgSpk = this.add.text(124, 0, '', { fontFamily: F, fontSize: '20px', color: '#a04a40' });
+    this.dlgBg = this.add.rectangle(100, 400, 760, 120, 0x070605, 0.95).setOrigin(0).setStrokeStyle(2, 0x6a5a42);
+    this.dlgIn = this.add.rectangle(105, 405, 750, 110, 0x000000, 0).setOrigin(0).setStrokeStyle(1, 0x2e261c);
+    this.dlgSpk = this.add.text(124, 0, '', { fontFamily: F, fontSize: '20px', color: '#d06050' });
     this.dlgTxt = this.add.text(124, 0, '', { fontFamily: F, fontSize: '25px', color: '#c8c4bc', wordWrap: { width: 712 }, lineSpacing: 5 });
     this.dlgArrow = this.add.text(836, 0, '▾', { fontFamily: F, fontSize: '21px', color: '#6a665e' }).setOrigin(1, 1);
     this.choiceT = [];
     for (let i = 0; i < 4; i++) this.choiceT.push(this.add.text(150, 0, '', { fontFamily: F, fontSize: '23px', color: '#8a867e' }));
-    d.add([this.dlgBg, this.dlgSpk, this.dlgTxt, this.dlgArrow, ...this.choiceT]);
+    d.add([this.dlgBg, this.dlgIn, this.dlgSpk, this.dlgTxt, this.dlgArrow, ...this.choiceT]);
     this.tweens.add({ targets: this.dlgArrow, alpha: 0.2, yoyo: true, repeat: -1, duration: 600 });
 
     this.input.keyboard.addCapture('TAB,SPACE,UP,DOWN,LEFT,RIGHT');
@@ -116,6 +117,7 @@ APT.UIScene = class extends Phaser.Scene {
     const h = 28 + (spk ? 22 : 0) + textH + (nCh ? 12 + nCh * 28 : 0) + 8;
     const top = 520 - h;
     this.dlgBg.setPosition(100, top).setSize(760, h);
+    this.dlgIn.setPosition(105, top + 5).setSize(750, h - 10);
     let y = top + 16;
     this.dlgSpk.setPosition(124, y); if (spk) y += 22;
     this.dlgTxt.setPosition(124, y); y += textH + 12;

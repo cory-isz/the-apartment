@@ -15,7 +15,7 @@ APT.MenuScene = class extends Phaser.Scene {
     this.shadow = this.add.rectangle(470, 390, 18, 4, 0x000000, 1).setOrigin(0);
     this.add.rectangle(0, 394, 960, 146, 0x050403).setOrigin(0);
 
-    this.title = this.add.text(480, 52, 'THE APARTMENT', { fontFamily: F, fontSize: '57px', color: '#b8b0a0' }).setOrigin(0.5);
+    this.title = this.add.text(480, 52, 'THE APARTMENT', { fontFamily: F, fontSize: '64px', color: '#d8cfbe' }).setOrigin(0.5).setStroke('#000000', 8).setShadow(0, 0, '#6a0000', 18, true, true);
     this.grain = this.add.tileSprite(0, 0, 960, 540, 'noise').setOrigin(0).setAlpha(0.06).setBlendMode(Phaser.BlendModes.SCREEN);
 
     this.hasSave = APT.Save.hasSave();

@@ -76,6 +76,8 @@ APT.ApartmentScene = class extends APT.BaseScene {
 
   extraLights(t) {
     const out = [];
+    // moonlight (or daylight on the last day) through the living-room windows
+    if (this.stage !== 4) for (const id of ['window1', 'window2']) { const w = this.byId[id]; if (w) out.push({ x: w.x + 7, y: w.y + 40, r: 44, a: this.stage === 5 ? 0.5 : 0.3 }); }
     if (this.ws.tvOn) out.push({ x: this.layout.tvPos.x, y: this.layout.tvPos.y + 6, r: 52, a: 0.35 + Math.random() * 0.25 });
     if (this.ws.radioOn) { const r = this.byId.radio; out.push({ x: r.x + 8, y: r.y + 6, r: 16, a: 0.4 }); }
     for (const f of [this.appar, this.stalker]) if (f && f.spr.active) out.push({ x: f.spr.x, y: f.spr.y - 10, r: 40, a: Math.min(1, f.spr.alpha * 1.6) });
